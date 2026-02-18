@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Telegram Weather App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      padding: 20px;
+      background: #0f172a;
+      color: white;
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .weather {
+      margin-top: 20px;
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🌤 Weather App</h1>
+
+<button onclick="getLocation()">Get Weather</button>
+
+<div class="weather" id="weather"></div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand();
+
+const API_KEY = "5f032bd54f303688bc7ba8f5307cc03c";
+
+function getLocation() {
+
+  if (!navigator.geolocation) {
+    alert("Geolocation not supported");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(fetchWeather, showError);
+}
+
+function fetchWeather(position) {
+
+  const lat = position.coords.latitude;
+  const lon = position.coords.longitude;
+
+  const url =
+  `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`;
+
+  fetch(url)
+  .then(res => res.json())
+  .then(data => {
+
+    const weatherHTML = `
+      📍 ${data.name}<br>
+      🌡 ${data.main.temp} °C<br>
+      ☁ ${data.weather[0].main}
+    `;
+
+    document.getElementById("weather").innerHTML = weatherHTML;
+
+  });
+}
+
+function showError(error) {
+  alert("Location permission required");
+}
+</script>
+
+</body>
+</html>
